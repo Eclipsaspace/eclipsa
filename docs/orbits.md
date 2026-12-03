@@ -44,12 +44,22 @@ The paper uses a mean Sun; we use the real Sun of 2026, so small differences are
 
 These values now feed the module model (data/inputs.yaml: `eclipse_max_min`, `eclipse_annual_fraction`).
 
-## Real satellites (in progress)
+## Real satellites
 
-`fetch_group()` downloads CelesTrak orbit data (OMM JSON, needed for 6-digit catalog numbers) and
-caches it for 2 hours, because CelesTrak refuses more frequent downloads. `shadow_fraction_sgp4()`
-propagates a real satellite with SGP4 and applies the same shadow test. On 2026-12-03 CelesTrak
-answered 403 (likely too many downloads earlier that day), so this part is not run yet.
+`python -m eclipsa.real_sats` loads CelesTrak orbit data (OMM JSON, cached for 2 hours because
+CelesTrak refuses more frequent downloads), propagates every satellite for one day with SGP4 and
+applies the same shadow test. Results: [results/real_satellites.md](../results/real_satellites.md).
+
+First run, 3 December 2026 (11 177 Starlink and 16 924 active satellites downloaded):
+
+- **Starlink** (9 925 satellites above 400 km): median **36 %** of the day in shadow.
+- **Dawn-dusk satellites with a 06:00 node** (119): median 21.9 %, because early December is their
+  eclipse season. Those at 620–680 km (18 satellites, e.g. NASA's SPHEREx and PUNCH) spend
+  **17.8–20.8 %** in shadow; our model of a 650 km 06:00 orbit predicts **18.9 %** for the same day.
+- **Dawn-dusk satellites with an 18:00 node** (201): median **0 %**; they are outside their season.
+
+This is an independent check of the orbit model on real spacecraft, and it shows why Eclipsa picks a
+dawn-dusk orbit: about 4 % shadow per year instead of about 36 % for a Starlink-type orbit.
 
 ## Limits
 

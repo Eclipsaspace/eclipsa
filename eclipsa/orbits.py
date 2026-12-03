@@ -177,8 +177,13 @@ def fetch_group(group, max_age_h=2.0):
     if path.exists() and time.time() - path.stat().st_mtime < max_age_h * 3600:
         return json.loads(path.read_text())
     req = urllib.request.Request(CELESTRAK_URL.format(group=group), headers={"User-Agent": "eclipsa-research"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        text = resp.read().decode("utf-8")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            text = resp.read().decode("utf-8")
+    except Exception:
+        if path.exists():                       # e.g. a file saved by hand from the browser
+            return json.loads(path.read_text())
+        raise
     data = json.loads(text)                         # fails loudly on an error page
     path.write_text(text)
     return data
