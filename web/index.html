@@ -31,6 +31,7 @@
     <a href="#" class="brand" aria-label="Eclipsa"><img src="assets/eclipsa-wordmark-white.svg" alt="Eclipsa"></a>
     <nav>
       <a href="#findings">Findings</a>
+      <a href="#calculator">Calculator</a>
       <a href="#method">Method</a>
       <a href="https://github.com/Eclipsaspace/eclipsa">GitHub</a>
     </nav>
@@ -68,6 +69,44 @@
         <a href="https://github.com/Eclipsaspace/eclipsa/blob/main/results/sensitivity.md">How sure are we →</a></p>
   </section>
 
+  <section id="calculator" class="block">
+    <p class="eyebrow">Calculator · same model as the study</p>
+    <h2>Change any assumption. See if orbit wins.</h2>
+    <p class="note">One module with 100 kW of compute. Every slider starts at our base value; the ticks mark the
+      pessimistic and optimistic values from our sources. Chips cost the same in orbit and on the ground, so they are left out.</p>
+    <div class="calc">
+      <div class="calc-in">
+        <p id="r-mini" class="mini" aria-hidden="true"></p>
+        <div class="calc-row">
+          <select id="calc-orbit" aria-label="Orbit"></select>
+          <span class="seg-btns"><button data-mode="battery" class="on" title="Batteries keep the chips running through every eclipse">Run in shadow</button><button data-mode="pause" title="Chips pause in shadow, no big battery">Pause in shadow</button></span>
+        </div>
+        <div id="calc-main"></div>
+        <details><summary>All other inputs</summary><div id="calc-more"></div></details>
+        <div class="calc-row cases">Set all to:
+          <button data-case="low">pessimistic</button><button data-case="base">base</button><button data-case="high">optimistic</button></div>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <p class="eyebrow">Launch + build may cost at most</p>
+        <p class="big"><span id="r-be">–</span><small>/kg</small></p>
+        <p id="r-verdict" class="verdict"></p>
+        <dl class="kv">
+          <div><dt>Mass per kW of compute</dt><dd><b id="r-kg"></b> kg</dd></div>
+          <div><dt>Module mass</dt><dd><b id="r-mass"></b> t</dd></div>
+          <div><dt>Solar array</dt><dd><b id="r-array"></b> m²</dd></div>
+          <div><dt>Radiator panels</dt><dd><b id="r-rad"></b> m²</dd></div>
+          <div><dt>Battery</dt><dd><b id="r-bat"></b> kWh</dd></div>
+          <div><dt>Launch per kW-year</dt><dd>$<b id="r-orbit"></b></dd></div>
+          <div><dt>Ground per kW-year</dt><dd>$<b id="r-ground"></b></dd></div>
+        </dl>
+        <div id="r-bar" class="bar"></div>
+        <div id="r-legend" class="legend"></div>
+        <p class="tiny">Change sliders, then copy the address bar to share your scenario.
+          Equations: <a href="https://github.com/Eclipsaspace/eclipsa/blob/main/docs/model.md">docs/model.md</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="method" class="block">
     <p class="eyebrow">Method</p>
     <ol class="phases">
@@ -75,7 +114,7 @@
       <li><b>One module</b><span>Power, batteries, radiators, mass and cost, checked against Google, Starcloud, IEEE Spectrum and Turyshev.</span><em>v0</em></li>
       <li><b>Real orbits</b><span>Sun, Earth's shadow and a full year of orbit, matching Cooper &amp; Nikas; real satellites via SGP4.</span><em>v0</em></li>
       <li><b>Sensitivity</b><span>Monte Carlo and Sobol indices: solar array mass per watt and the cost of the ground data center decide the answer most.</span><em>v0</em></li>
-      <li><b>Publication</b><span>A written study and an interactive calculator on this site.</span><em>planned</em></li>
+      <li><b>Publication</b><span>The calculator above runs the same model as our code. A written study follows.</span><em>in progress</em></li>
     </ol>
   </section>
 
@@ -87,5 +126,6 @@
   </footer>
 
   <script type="module" src="app.js"></script>
+  <script type="module" src="calc.js"></script>
 </body>
 </html>
