@@ -26,7 +26,7 @@ solar power. Getting that moment right is at the core of every number here.
 | 2. Single module | Power, thermal and mass budget of one orbital compute module; cost vs a ground data center ([results](results/summary.md), [equations](docs/model.md)) | v0 done |
 | 3. Constellation | Real orbits and Earth's shadow ([docs](docs/orbits.md)); real satellites from CelesTrak (SGP4), links, latency | orbits + real satellites v0 done; links next |
 | 4. Sensitivity | Which assumptions decide the answer: Monte Carlo, Sobol indices, siting scenarios ([results](results/sensitivity.md), [method](docs/sensitivity.md)) | v0 done |
-| 5. Publication | Interactive web calculator at eclipsa.space and a written study | planned |
+| 5. Publication | [Calculator at eclipsa.space](https://eclipsa.space/#calculator) (same model, parity-tested) and a [written study](docs/study.md) | calculator live; study draft v0 |
 
 ## First result (Phase 2, v0)
 
