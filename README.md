@@ -30,11 +30,11 @@ solar power. Getting that moment right is at the core of every number here.
 
 ## First result (Phase 2, v0)
 
-For a 100 kW module in a dawn-dusk orbit at 650 km, with flown hardware (base case):
+For a 100 kW module in a dawn-dusk orbit at 650 km (base case; several inputs are still assumptions):
 
+- orbit breaks even with the ground only if launch **and** building the satellite together cost under about **$170 per kg**;
 - the module weighs about **68 kg per kW** of compute (6.8 t), with solar array and radiators as the biggest parts;
-- at today's Falcon 9 price (~$3,600/kg) launch alone costs about **21×** a ground data center (chips excluded on both sides);
-- orbit breaks even only if launch **and** building the satellite together cost under about **$170 per kg**.
+- at today's Falcon 9 price (~$3,600/kg) launch alone costs about **21×** the non-chip cost of a ground data center (with chips included on both sides the gap is much smaller).
 
 The answer moves most with ground electricity prices, solar array mass per watt and eclipse length.
 See [results/summary.md](results/summary.md).

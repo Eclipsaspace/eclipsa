@@ -31,18 +31,18 @@ altitude_km:
 
 # ---------- eclipse ----------
 eclipse_max_min:
-  low: 36.0
+  low: 19.7
   base: 19.7
-  high: 0.0
+  high: 19.7
   unit: min
   kind: sourced
   source: orbits-links-prior-work.md (normal LEO ~35-36 min; dawn-dusk SSO 650 km 19.7 min; eclipse-free above ~1400 km)
-  note: Worst single eclipse the batteries must cover.
+  note: "Worst single eclipse the batteries must cover. Fixed to the chosen orbit (dawn-dusk SSO, 650 km); other orbits are compared separately in results/summary.md, not mixed into the uncertainty range."
 
 eclipse_annual_fraction:
-  low: 0.37
+  low: 0.04
   base: 0.04
-  high: 0.0
+  high: 0.04
   unit: fraction of time
   kind: derived
   source: "low = 36/96 min (normal LEO); base ≈ (97/365 days) × (2/3 × 21.7 min) / 95.6 min for dawn-dusk SSO; phase 3 will compute this from real orbits"
@@ -180,7 +180,7 @@ radiator_sides:
   high: 2
   unit: radiating sides per panel
   kind: assumption
-  note: Two-sided panel, as Starcloud and ISS.
+  note: "Two-sided deployed panel as Starcloud and ISS; a design choice, so a one-sided panel is compared separately in results/summary.md. IEEE Spectrum's 1.4 m² per 700 W H100 matches a one-sided panel in our model (1.49 m²)."
 
 radiator_sun_fraction:
   low: 1.0
@@ -220,7 +220,7 @@ radiator_fin_efficiency:
   high: 0.9
   unit: fraction of ideal flux
   kind: assumption
-  note: "Real panels lose to fin temperature drop and coolant cooling along the panel. The ISS reaches only ~25 % of the ideal two-sided flux at its loop temperature (tests/test_benchmarks.py), so this is a key gap."
+  note: "Real panels lose to the temperature drop across fins and to coolant cooling along the panel. Unsourced – a key gap."
 
 radiator_kg_per_m2_side:
   low: 7.0

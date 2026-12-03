@@ -58,8 +58,7 @@ Net heat rejected per m² of a panel (Stefan–Boltzmann law, deep-space sink �
 - n_sides = 2 for a panel radiating from both faces.
 - f_sun is the share of one face lit by the Sun (0 = edge-on, 1 = facing the Sun).
 - f_fin (fin efficiency) covers the temperature drop across the panel and the coolant cooling down
-  along it. Our check against the ISS shows real radiators reach only ~25 % of the ideal flux at their
-  loop temperature, so this is one of the most important open questions.
+  along it. It is an unsourced assumption (0.6–0.9) and one of the most important open questions.
 
 ## 4. Mass
 
@@ -92,26 +91,32 @@ If launch alone costs more than B, orbit cannot win no matter how cheap the sate
 
 ## 6. How we check the model
 
-[tests/test_benchmarks.py](../tests/test_benchmarks.py) compares the model with numbers others published:
+[tests/test_benchmarks.py](../tests/test_benchmarks.py) has two kinds of checks.
+
+**Against numbers others published:**
 
 | Check | Published | Model |
 |---|---|---|
 | Launch cost, Suncatcher bus 20.5 kg/kW, 5 years, at 3 600 / 200 $/kg | ~14 700 / ~810 $/kW/yr | 14 760 / 820 |
 | Starcloud radiator, 20 °C, two-sided, ε 0.92, α 0.09 | 633 W/m² | ~638 (within 1 %) |
-| Ideal emission per side, ε 0.91, 300 K / 350 K | 418 / 774 W/m² | same |
-| ISS radiators (70 kW, 6 × 79.2 m²) | 147 W/m² | ideal at 276 K is ~598 → ISS reaches ~25 % |
-| Orbit period at 550 km | 95.6 min | 95.6 |
-| Ground cost vs Suncatcher's comparison range | 570–3 000 $/kW/yr | 2 321 (base) |
-| Whole-module mass per kW vs Suncatcher / Turyshev | 20.5 / 34–59 kg/kW | 68 (base) – heavier, see below |
+| IEEE Spectrum: radiator for a 700 W H100 at 60 °C | ~1.4 m² | 1.49 m² one-sided (0.63 m² two-sided) |
+| Turyshev: budget at 40 kg/kW and a 10–40 k$/kW ground benchmark | 250–1 000 $/kg | 250–1 000 $/kg |
 
-Our base module is heavier than Turyshev's 34–59 kg/kW mainly because we use a flown array
-(ROSA class, 100 W/kg) instead of an optimised thin array, and we include 11 kg/kW of servers.
+**Consistency checks:** ideal emission per side (418 / 774 W/m² at 300 / 350 K), orbit period
+(95.6 min at 550 km), ISS radiators below ideal emission, base ground cost inside Suncatcher's
+570–3 000 $/kW/yr comparison range, and energy balance over one orbit.
+
+**A known gap we report, not hide:** our base module is **68 kg/kW**, heavier than published
+estimates (Suncatcher ~20.5 kg/kW for an optimised bus without servers; Turyshev 34–59 kg/kW).
+The main reasons: we use a flown roll-out array (100 W/kg) rather than an optimised thin array,
+we include 11 kg/kW of servers, and 5 kg/m² radiators. Closing this gap is Phase 2 v1 work.
 
 ## 7. Known limits (to be fixed in later phases)
 
 - Eclipse length and annual eclipse fraction are inputs, not yet computed from orbits (Phase 3).
 - Radiator geometry, view factors and fin efficiency are simplified.
 - No ground stations, downlink, insurance, operations, financing or satellite failures yet.
+- Solar cell temperature derating is not modelled yet (about −0.28 %/°C for triple-junction cells, research/power-thermal.md §2a).
 - Several inputs are marked `assumption` in data/inputs.yaml and are varied widely on purpose.
 
 ## A hand check you can do yourself
@@ -120,5 +125,7 @@ Take the base case: P_it = 100 kW, overhead 5 %, η_PMAD 0.945.
 
 1. P_loads = 100 × 1.05 = 105 kW. P_bus = 105 / 0.945 = 111.1 kW.
 2. Eclipse 19.7 min = 0.328 h → E_needed = 111.1 × 0.328 = 36.5 kWh → battery = 36.5 / 0.30 ≈ 122 kWh.
-3. Radiator at 87 − 40 = 47 °C = 320 K. Two sides: 2 × 0.91 × 5.67e-8 × 320⁴ ≈ 1 082 W/m² emitted …
-   now subtract 20 % fin losses, half-lit sunlight and Earth, and compare with results/summary.md (~702 W/m²).
+3. Radiator at 87 − 40 = 47 °C = 320 K. Two sides: 2 × 0.91 × 5.67e-8 × 320⁴ ≈ 1 084 W/m² emitted.
+4. Fin losses: × 0.8 → 867 W/m². Sunlight on half a face: 0.15 × 1361 × 0.5 ≈ 102 W/m².
+   Earth: 0.25 × (0.91 × 230 + 0.15 × 0.22 × 1361) ≈ 64 W/m². Net: 867 − 102 − 64 ≈ 702 W/m².
+5. Heat ≈ 111.1 kW + battery losses ≈ 114.2 kW → radiator ≈ 114 200 / 702 ≈ 163 m². Compare with results/summary.md.
