@@ -206,7 +206,7 @@ def fig_win(prices, prob):
     ax.plot(prices, 100 * prob, color=FG, lw=2)
     for p, name in [(FALCON9_USD_KG, "Falcon 9 today (launch alone)"), (200, "Starship target ~200 (launch alone)")]:
         ax.axvline(p, color=MUTED, lw=0.6)
-        ax.text(p * 1.05, 55, name, color=MUTED, fontsize=9, rotation=90, va="bottom")
+        ax.text(p * 1.05, 4, name, color=MUTED, fontsize=9, rotation=90, va="bottom")
     ax.set_xscale("log")
     ax.set_ylim(0, 100)
     ax.set_xlabel("Launch + satellite build price ($/kg)")

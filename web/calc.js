@@ -35,6 +35,7 @@ function range(name) {
   let a = lo - (hi - lo) * 0.5, b = hi + (hi - lo) * 0.5;
   if (LOG.has(name)) { a = lo / 2; b = hi * 2; }
   if (a < 0 || lo >= 0) a = Math.max(0, a);
+  if (name === "ground_pue") a = Math.max(1, a);
   if (/fraction|efficiency|retention|emissivity|absorptivity|albedo|factor|dod/i.test(name)) b = Math.min(1, b);
   return [a, b];
 }
@@ -122,6 +123,7 @@ function readHash() {
   orbitSel.value = orbitIdx;
   document.querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("on", x.dataset.mode === mode));
   syncSliders();
+  document.getElementById("calculator").scrollIntoView();
 }
 
 // ---------- results ----------

@@ -20,7 +20,8 @@ In the base case the module weighs **68 kg per kW** of compute, and orbit breaks
 cost below **$171 per kg**. Over 20 000 Monte Carlo futures the threshold is **$129–210/kg** (P10–P90), or $67–375/kg
 if all uncertainties move together. Today's launch price alone is about $3 600/kg. Sobol indices show that the
 answer is decided by solar-array power per kg (29 % of the variance) and by the cost and life of the ground data
-center it competes with (25 % and 16 %), not by the more famous radiator problem. Every number in this paper can
+center it competes with (25 % and 16 %). The radiator inputs together explain 12 % of the uncertainty, although
+radiators are a quarter of the module mass. Every number in this paper can
 be reproduced with one command, and readers can change any assumption in a calculator at eclipsa.space.
 
 ## 1. Introduction
@@ -99,8 +100,11 @@ node, such as NASA's SPHEREx and PUNCH, spend 17.8–20.8 %; our model gives 18.
 
 All-pessimistic and all-optimistic are corner cases, not likely outcomes. At today's ~$3 600/kg, launch alone
 costs about 21× what the ground data center costs per kW-year without chips. Our base mass, 68 kg/kW, is heavier
-than published designs (Suncatcher-derived ~20 kg/kW for the bus; Turyshev 34–59 kg/kW), mainly because of our
-array specific power and structure fraction. Closing this gap is the next step (Section 7).
+than published designs (Suncatcher-derived ~20 kg/kW for the bus; Turyshev 34–59 kg/kW). No single input explains
+the gap: the mass is spread over array (25 %), radiators (24 %), compute (16 %), structure (13 %), batteries (12 %)
+and power electronics (10 %). Even with the best sourced values for array, structure, radiator and battery at
+once, the model gives 47 kg/kW. Published designs likely use lighter power electronics, smaller batteries or
+leave parts out; finding which is the next step (Section 7).
 
 ## 5. Sensitivity
 
@@ -134,10 +138,13 @@ this is a limit of the model, not a finding.
 **Cost, not physics, decides.** Every case is physically buildable; none of the 20 000 draws produced a radiator
 that could not reject the heat. The question is only price per kg.
 
-**The radiator is not the bottleneck people think.** It matters (5 % of the variance), but less than solar-array
-mass, because a two-sided deployed panel at ~320 K rejects ~700 W/m² net in our base case.
+**Radiators are heavy but well understood.** They are 24 % of the base module mass, as much as the solar array.
+But their nine inputs together explain only 12 % of the uncertainty in the answer, because the physics is simple
+and the ranges are narrow: a two-sided deployed panel at ~320 K rejects ~700 W/m² net in our base case. Solar-array
+power per kg alone explains 29 %. A Sobol index measures how much an input's *uncertainty* moves the answer,
+not how big that part is.
 
-**The ground side is half the answer.** Three of the five strongest inputs describe the ground data center. A
+**The ground side is half the answer.** Two of the three strongest inputs describe the ground data center. A
 comparison against a cheap-power site and one against an expensive-power site differ by a factor of two. Claims
 about orbital compute should say which ground data center they compare with.
 

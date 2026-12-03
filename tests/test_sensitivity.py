@@ -1,5 +1,5 @@
 """Phase 4 checks. The Sobol estimator is tested on the Ishigami function, a standard benchmark
-with known indices (Ishigami & Homma 1990; Saltelli et al. 2008, Global Sensitivity Analysis, §4)."""
+with known indices (Ishigami & Homma 1990; Saltelli et al. 2008, Global Sensitivity Analysis: The Primer)."""
 import numpy as np
 import pytest
 
