@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eclipsa – data centers in orbit, simulated</title>
+  <meta name="description" content="Open simulations of data centers in orbit: power, heat, mass, cost and real satellite orbits, with every number sourced.">
+  <meta property="og:title" content="Eclipsa">
+  <meta property="og:description" content="When does compute belong in orbit? Open, sourced simulations.">
+  <meta property="og:image" content="https://eclipsa.space/assets/og-icon.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@EclipsaSpace">
+  <link rel="icon" href="assets/eclipsa-symbol-white.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "satellite.js": "https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/+esm",
+      "topojson-client": "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <a href="#" class="brand" aria-label="Eclipsa"><img src="assets/eclipsa-wordmark-white.svg" alt="Eclipsa"></a>
+    <nav>
+      <a href="#findings">Findings</a>
+      <a href="#method">Method</a>
+      <a href="https://github.com/Eclipsaspace/eclipsa">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div id="globe" aria-label="Live 3D view of Earth, its shadow and real satellites"></div>
+    <div class="hero-text">
+      <p class="eyebrow">Open research</p>
+      <h1>When does compute belong in orbit?</h1>
+      <p class="lede">We simulate data centers in space with real physics and real satellites.
+        Every number has a source. Every assumption is written down.</p>
+    </div>
+    <div class="hud" aria-live="polite">
+      <div><span class="dot dot-s"></span>Starlink in Earth's shadow now <b id="sl-shadow">–</b></div>
+      <div><span class="dot dot-d"></span>Dawn-dusk satellites in shadow <b id="dd-shadow">–</b></div>
+      <div><span class="dot dot-e"></span>Eclipsa reference orbit, 650 km</div>
+      <div class="time"><span id="sim-time">–</span>
+        <span class="speed">
+          <button data-speed="1">1×</button><button data-speed="60" class="on">60×</button><button data-speed="600">600×</button>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section id="findings" class="block">
+    <p class="eyebrow">First results · v0 · December 2026</p>
+    <div class="stats">
+      <div class="stat"><b>$171</b><span>per kg is all that launch plus building may cost for a 100 kW module to match a data center on the ground.</span></div>
+      <div class="stat"><b>3.85 %</b><span>of the year in shadow for our dawn-dusk orbit at 650 km, all around the December solstice.</span></div>
+      <div class="stat"><b>36 %</b><span>of the day in shadow for a typical Starlink satellite. Real dawn-dusk satellites near 650 km: 18–21 %. Our model: 18.9 %.</span></div>
+    </div>
+    <p class="note">Today a Falcon 9 costs about $3,600 per kg. Orbit wins only if launch gets far cheaper.
+      These are first-version numbers and several inputs are still assumptions. <a href="https://github.com/Eclipsaspace/eclipsa/blob/main/results/summary.md">See all results →</a></p>
+  </section>
+
+  <section id="method" class="block">
+    <p class="eyebrow">Method</p>
+    <ol class="phases">
+      <li><b>Research</b><span>About 160 sources: space solar cells, radiators, radiation on chips, launch prices, ground data centers.</span><em>done</em></li>
+      <li><b>One module</b><span>Power, batteries, radiators, mass and cost, checked against Google, Starcloud, IEEE Spectrum and Turyshev.</span><em>v0</em></li>
+      <li><b>Real orbits</b><span>Sun, Earth's shadow and a full year of orbit, matching Cooper &amp; Nikas; real satellites via SGP4.</span><em>v0</em></li>
+      <li><b>Sensitivity</b><span>Which assumptions decide the answer, from launch price to radiator mass.</span><em>next</em></li>
+      <li><b>Publication</b><span>A written study and an interactive calculator on this site.</span><em>planned</em></li>
+    </ol>
+  </section>
+
+  <footer class="foot">
+    <img src="assets/eclipsa-symbol-white.svg" alt="" width="36" height="36">
+    <p>Satellite data: CelesTrak, snapshot <span id="data-date">–</span>, propagated in your browser with SGP4 (satellite.js).
+      Coastlines: Natural Earth via world-atlas. Code under MIT license.</p>
+    <p><a href="https://x.com/EclipsaSpace">X</a> · <a href="https://github.com/Eclipsaspace/eclipsa">GitHub</a></p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
