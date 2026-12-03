@@ -22,7 +22,7 @@ solar power. Getting that moment right is at the core of every number here.
 
 | Phase | Goal | Status |
 |---|---|---|
-| 1. Research | Real, sourced inputs: space solar, radiators, radiation on chips, launch cost, optical links | in progress |
+| 1. Research | Real, sourced inputs: space solar, radiators, radiation on chips, launch cost, optical links ([research/inputs.md](research/inputs.md)) | v0 done |
 | 2. Single module | Power, thermal and mass budget of one orbital compute module; cost per kWh vs a ground data center | planned |
 | 3. Constellation | Real orbits from public TLE data (SGP4), eclipses, ground and inter-satellite links, latency | planned |
 | 4. Sensitivity | Which assumptions decide the answer, e.g. launch price per kg | planned |
