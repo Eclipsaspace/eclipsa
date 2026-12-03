@@ -1,0 +1,301 @@
+# Eclipsa model inputs – single source of truth for the code and the published table.
+#
+# Every parameter has three values:
+#   low  = the side that is WORSE for orbit (pessimistic)
+#   base = our best estimate
+#   high = the side that is BETTER for orbit (optimistic)
+# This holds for ground-side parameters too: "low" means a CHEAP ground data center.
+#
+# kind:
+#   sourced    – value taken from a cited source (see research/*.md)
+#   derived    – our arithmetic from sourced values
+#   assumption – not sourced yet; stated openly and varied widely. Listed as a gap.
+# Currency: US dollars only.
+
+# ---------- scenario ----------
+it_power_kw:
+  low: 100
+  base: 100
+  high: 100
+  unit: kW
+  kind: assumption
+  note: IT (chip + server) power of one module. A design choice, not a physical input.
+
+altitude_km:
+  low: 650
+  base: 650
+  high: 650
+  unit: km
+  kind: sourced
+  source: orbits-links-prior-work.md (Suncatcher reference altitude)
+
+# ---------- eclipse ----------
+eclipse_max_min:
+  low: 36.0
+  base: 19.7
+  high: 0.0
+  unit: min
+  kind: sourced
+  source: orbits-links-prior-work.md (normal LEO ~35-36 min; dawn-dusk SSO 650 km 19.7 min; eclipse-free above ~1400 km)
+  note: Worst single eclipse the batteries must cover.
+
+eclipse_annual_fraction:
+  low: 0.37
+  base: 0.04
+  high: 0.0
+  unit: fraction of time
+  kind: derived
+  source: "low = 36/96 min (normal LEO); base ≈ (97/365 days) × (2/3 × 21.7 min) / 95.6 min for dawn-dusk SSO; phase 3 will compute this from real orbits"
+  note: Only used in pause-compute mode (compute stops in shadow, no big battery).
+
+# ---------- solar power ----------
+solar_constant_w_m2:
+  low: 1321.6
+  base: 1361.0
+  high: 1412.9
+  unit: W/m²
+  kind: sourced
+  source: power-thermal.md §1 (TSIS-1 1361; aphelion 1321.6; perihelion 1412.9)
+
+cell_efficiency:
+  low: 0.22
+  base: 0.293
+  high: 0.32
+  unit: fraction (BOL)
+  kind: sourced
+  source: power-thermal.md §2a (22 % Si assumed by Google/Starcloud; Azur 3G30 29.3 %; best flight cells ~32 %)
+
+packing_factor:
+  low: 0.85
+  base: 0.90
+  high: 0.92
+  unit: fraction
+  kind: sourced
+  source: power-thermal.md §2a (Google and Starcloud use 0.90); range is our assumption
+
+array_eol_retention:
+  low: 0.75
+  base: 0.85
+  high: 0.97
+  unit: fraction of BOL power at end of life
+  kind: sourced
+  source: power-thermal.md §2c (III-V ~75 % after protons, ~85 % after electrons; ISS Si 0.15-0.45 %/yr → ~97 % over 5 yr)
+
+array_specific_power_w_kg:
+  low: 30
+  base: 100
+  high: 200
+  unit: W/kg (array, BOL)
+  kind: sourced
+  source: power-thermal.md §2b (typical flown ~30; ROSA 100; best in NASA dataset ~200)
+
+# ---------- power electronics ----------
+pmad_efficiency:
+  low: 0.90
+  base: 0.945
+  high: 0.97
+  unit: fraction
+  kind: sourced
+  source: power-thermal.md §5 (Airbus 5 kW PPU 94.5 %; smallsat PMAD 85-99 %)
+
+pmad_specific_power_w_kg:
+  low: 150
+  base: 244
+  high: 500
+  unit: W/kg
+  kind: sourced
+  source: power-thermal.md §5 (Airbus PPU 244 W/kg derived; 500 W/kg snippet only; 150 is our pessimistic assumption)
+  note: No data above 5 kW – a gap.
+
+bus_overhead_fraction:
+  low: 0.08
+  base: 0.05
+  high: 0.03
+  unit: fraction of IT power
+  kind: assumption
+  note: Pumps, avionics, attitude control, communication terminals. Unsourced.
+
+# ---------- batteries ----------
+battery_specific_energy_wh_kg:
+  low: 75
+  base: 150
+  high: 250
+  unit: Wh/kg (pack)
+  kind: sourced
+  source: power-thermal.md §3 (space packs 75-250 Wh/kg)
+
+battery_dod:
+  low: 0.20
+  base: 0.30
+  high: 0.50
+  unit: fraction
+  kind: sourced
+  source: power-thermal.md §3 (20-30 % in normal LEO cycling)
+  note: High value 0.5 is our assumption – a dawn-dusk orbit has far fewer cycles than normal LEO.
+
+battery_roundtrip_efficiency:
+  low: 0.85
+  base: 0.90
+  high: 0.95
+  unit: fraction
+  kind: assumption
+  note: Typical Li-ion round trip; not yet sourced.
+
+# ---------- thermal ----------
+chip_max_temp_c:
+  low: 87
+  base: 87
+  high: 87
+  unit: °C
+  kind: sourced
+  source: power-thermal.md §4e (NVIDIA H100 PCIe qualification temperature)
+
+chip_to_radiator_dt_k:
+  low: 50
+  base: 40
+  high: 25
+  unit: K
+  kind: assumption
+  note: Temperature drop from chip through cold plate and loop to radiator surface. Unsourced – a key gap.
+
+radiator_emissivity:
+  low: 0.86
+  base: 0.91
+  high: 0.92
+  unit: –
+  kind: sourced
+  source: power-thermal.md §4b (Z-93P 0.911; silvered Teflon 0.86; Starcloud 0.92)
+
+radiator_absorptivity:
+  low: 0.20
+  base: 0.15
+  high: 0.09
+  unit: –
+  kind: sourced
+  source: power-thermal.md §4b (Z-93P 0.13-0.17 rising to ~0.21-0.24 with ageing; Starcloud 0.09)
+
+radiator_sides:
+  low: 2
+  base: 2
+  high: 2
+  unit: radiating sides per panel
+  kind: assumption
+  note: Two-sided panel, as Starcloud and ISS.
+
+radiator_sun_fraction:
+  low: 1.0
+  base: 0.5
+  high: 0.0
+  unit: fraction of one face lit by the Sun
+  kind: assumption
+  note: 1 = one face fully sunlit (Starcloud), 0 = panel kept edge-on to the Sun. Geometry model in phase 3.
+
+earth_view_factor:
+  low: 0.35
+  base: 0.25
+  high: 0.10
+  unit: –
+  kind: sourced
+  source: power-thermal.md §4a (Starcloud uses 0.25); range is our assumption
+
+earth_olr_w_m2:
+  low: 239
+  base: 230
+  high: 211
+  unit: W/m²
+  kind: sourced
+  source: power-thermal.md §4c (global 239; high-inclination orbit average 211-235)
+
+earth_albedo:
+  low: 0.30
+  base: 0.22
+  high: 0.18
+  unit: –
+  kind: sourced
+  source: power-thermal.md §4c (global 0.294-0.30; high-inclination orbit average 0.21-0.23)
+
+radiator_fin_efficiency:
+  low: 0.6
+  base: 0.8
+  high: 0.9
+  unit: fraction of ideal flux
+  kind: assumption
+  note: "Real panels lose to fin temperature drop and coolant cooling along the panel. The ISS reaches only ~25 % of the ideal two-sided flux at its loop temperature (tests/test_benchmarks.py), so this is a key gap."
+
+radiator_kg_per_m2_side:
+  low: 7.0
+  base: 5.0
+  high: 3.5
+  unit: kg per m² of radiating side
+  kind: sourced
+  source: power-thermal.md §4d (ISS ~7.0 per radiating side; NASA target ≤4.5; MARVL example 3.5)
+  note: A two-sided panel of area A has 2A radiating area, so its mass is 2 × A × this value.
+
+# ---------- compute hardware ----------
+server_kg_per_kw:
+  low: 13
+  base: 11
+  high: 10
+  unit: kg/kW
+  kind: sourced
+  source: chips-launch-ground.md §2 (DGX H100/B200 ~10-13 kg/kW; GB200 NVL72 ~11 kg/kW)
+
+structure_fraction:
+  low: 0.25
+  base: 0.15
+  high: 0.10
+  unit: fraction added on top of all other mass
+  kind: assumption
+  note: Structure, attitude control, propulsion, harness. Unsourced; checked against Turyshev 34-59 kg/kW.
+
+lifetime_years:
+  low: 5
+  base: 5
+  high: 6
+  unit: years
+  kind: sourced
+  source: chips-launch-ground.md §2 (Suncatcher 5-yr life; cloud servers written off over ~6 yr)
+
+# ---------- launch ----------
+launch_price_usd_kg:
+  low: 4200
+  base: 3600
+  high: 200
+  unit: $/kg
+  kind: sourced
+  source: chips-launch-ground.md §3 (Falcon 9 2026 list / reusable capacity ~4200; Suncatcher reference 3600; Suncatcher projection <200 by ~2035)
+
+# ---------- ground data center (comparison) ----------
+ground_build_usd_per_kw:
+  low: 8900
+  base: 17600
+  high: 23300
+  unit: $/kW of IT (building, power, cooling; no chips)
+  kind: sourced
+  source: "chips-launch-ground.md §4 (Cushman & Wakefield 2026: 17.6 M$/MW, range 8.9-23.3)"
+  note: low = cheap ground = worse for orbit.
+
+ground_facility_life_years:
+  low: 20
+  base: 15
+  high: 10
+  unit: years
+  kind: assumption
+  note: Building life for amortisation. Unsourced. A building outlives the chips.
+
+ground_pue:
+  low: 1.09
+  base: 1.52
+  high: 1.54
+  unit: –
+  kind: sourced
+  source: chips-launch-ground.md §4 (Google 1.09; global average 1.52-1.54)
+
+ground_electricity_usd_kwh:
+  low: 0.06
+  base: 0.0862
+  high: 0.20
+  unit: $/kWh
+  kind: sourced
+  source: chips-launch-ground.md §4 (US industrial 8.62 ¢/kWh 2025; EU business ~0.19 €/kWh ≈ 0.20 $)
+  note: Low 0.06 is our assumption for a cheap-power site; high converts EUR at ~1.05-1.17 $/€.
