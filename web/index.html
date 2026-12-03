@@ -59,12 +59,13 @@
   <section id="findings" class="block">
     <p class="eyebrow">First results · v0 · December 2026</p>
     <div class="stats">
-      <div class="stat"><b>$171</b><span>per kg is all that launch plus building may cost for a 100 kW module to match a data center on the ground.</span></div>
+      <div class="stat"><b>$171</b><span>per kg is all that launch plus building may cost for a 100 kW module to match a data center on the ground. Across 20 000 simulated futures: $129–210 (P10–P90).</span></div>
       <div class="stat"><b>3.85 %</b><span>of the year in shadow for our dawn-dusk orbit at 650 km, all around the December solstice.</span></div>
       <div class="stat"><b>36 %</b><span>of the day in shadow for a typical Starlink satellite. Real dawn-dusk satellites near 650 km: 18–21 %. Our model: 18.9 %.</span></div>
     </div>
     <p class="note">Today a Falcon 9 costs about $3,600 per kg. Orbit wins only if launch gets far cheaper.
-      These are first-version numbers and several inputs are still assumptions. <a href="https://github.com/Eclipsaspace/eclipsa/blob/main/results/summary.md">See all results →</a></p>
+      These are first-version numbers and several inputs are still assumptions. <a href="https://github.com/Eclipsaspace/eclipsa/blob/main/results/summary.md">See all results →</a>
+        <a href="https://github.com/Eclipsaspace/eclipsa/blob/main/results/sensitivity.md">How sure are we →</a></p>
   </section>
 
   <section id="method" class="block">
@@ -73,7 +74,7 @@
       <li><b>Research</b><span>About 160 sources: space solar cells, radiators, radiation on chips, launch prices, ground data centers.</span><em>done</em></li>
       <li><b>One module</b><span>Power, batteries, radiators, mass and cost, checked against Google, Starcloud, IEEE Spectrum and Turyshev.</span><em>v0</em></li>
       <li><b>Real orbits</b><span>Sun, Earth's shadow and a full year of orbit, matching Cooper &amp; Nikas; real satellites via SGP4.</span><em>v0</em></li>
-      <li><b>Sensitivity</b><span>Which assumptions decide the answer, from launch price to radiator mass.</span><em>next</em></li>
+      <li><b>Sensitivity</b><span>Monte Carlo and Sobol indices: solar array mass per watt and the cost of the ground data center decide the answer most.</span><em>v0</em></li>
       <li><b>Publication</b><span>A written study and an interactive calculator on this site.</span><em>planned</em></li>
     </ol>
   </section>

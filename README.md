@@ -25,7 +25,7 @@ solar power. Getting that moment right is at the core of every number here.
 | 1. Research | Real, sourced inputs: space solar, radiators, radiation on chips, launch cost, optical links ([research/inputs.md](research/inputs.md)) | v0 done |
 | 2. Single module | Power, thermal and mass budget of one orbital compute module; cost vs a ground data center ([results](results/summary.md), [equations](docs/model.md)) | v0 done |
 | 3. Constellation | Real orbits and Earth's shadow ([docs](docs/orbits.md)); real satellites from CelesTrak (SGP4), links, latency | orbits + real satellites v0 done; links next |
-| 4. Sensitivity | Which assumptions decide the answer, e.g. launch price per kg | planned |
+| 4. Sensitivity | Which assumptions decide the answer: Monte Carlo, Sobol indices, siting scenarios ([results](results/sensitivity.md), [method](docs/sensitivity.md)) | v0 done |
 | 5. Publication | Interactive web calculator at eclipsa.space and a written study | planned |
 
 ## First result (Phase 2, v0)
@@ -41,8 +41,24 @@ is in shadow only 3.85 % of the year, all of it around the December solstice, wi
 Checked on real spacecraft (CelesTrak + SGP4, 3 Dec 2026): Starlink satellites spend a median 36 % of the day
 in shadow, while real dawn-dusk satellites near 650 km (e.g. NASA's SPHEREx) spend 18–21 % – our model predicts 18.9 %.
 
-The answer moves most with ground electricity prices, solar array mass per watt and eclipse length.
 See [results/summary.md](results/summary.md).
+
+## How sure is it (Phase 4, v0)
+
+20 000 Monte Carlo futures and Sobol indices (estimator checked on the Ishigami benchmark):
+
+- break-even budget for launch + build: median **$166/kg**, P10–P90 **$129–210/kg** (independent inputs);
+  **$67–375/kg** if all uncertainties move together;
+- even at Starship's target launch price (~$200/kg, launch alone) orbit is cheaper in only **16 %** of sampled cases,
+  and that leaves nothing for building the satellite;
+- what decides it: **solar array mass per watt** (29 % of the variance), the **build cost** (25 %) and **life** (16 %)
+  of the ground data center it competes with; then module life and radiator mass;
+- where the ground data center stands matters: cheap power (0.06 $/kWh) pushes the median down to $141/kg,
+  expensive power (0.20 $/kWh) up to $273/kg.
+
+See [results/sensitivity.md](results/sensitivity.md).
+
+<p align="center"><img src="results/sobol_indices.png" width="640" alt="Sobol indices"></p>
 
 <p align="center"><img src="results/cost_vs_launch_price.png" width="640" alt="Cost vs launch price"></p>
 
@@ -52,6 +68,7 @@ See [results/summary.md](results/summary.md).
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest          # checks against published numbers (model + orbits)
 .venv/bin/python -m eclipsa.report  # rebuilds results/ from data/inputs.yaml
+.venv/bin/python -m eclipsa.sensitivity  # Phase 4: Monte Carlo + Sobol (~15 s)
 ```
 
 ## Principles
