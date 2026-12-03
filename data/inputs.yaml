@@ -31,21 +31,21 @@ altitude_km:
 
 # ---------- eclipse ----------
 eclipse_max_min:
-  low: 19.7
-  base: 19.7
-  high: 19.7
+  low: 19.8
+  base: 19.8
+  high: 19.8
   unit: min
-  kind: sourced
-  source: orbits-links-prior-work.md (normal LEO ~35-36 min; dawn-dusk SSO 650 km 19.7 min; eclipse-free above ~1400 km)
+  kind: derived
+  source: "Phase 3 simulation (eclipsa/orbits.py), dawn-dusk SSO 650 km, real Sun, cylindrical shadow: 19.8 min (conical 19.3). Analytic formula of Cooper & Nikas gives 19.7. Normal LEO ~35-36 min."
   note: "Worst single eclipse the batteries must cover. Fixed to the chosen orbit (dawn-dusk SSO, 650 km); other orbits are compared separately in results/summary.md, not mixed into the uncertainty range."
 
 eclipse_annual_fraction:
-  low: 0.04
-  base: 0.04
-  high: 0.04
+  low: 0.0385
+  base: 0.0385
+  high: 0.0385
   unit: fraction of time
   kind: derived
-  source: "low = 36/96 min (normal LEO); base ≈ (97/365 days) × (2/3 × 21.7 min) / 95.6 min for dawn-dusk SSO; phase 3 will compute this from real orbits"
+  source: "Phase 3 simulation (eclipsa/orbits.py), dawn-dusk SSO 650 km, 06:00 plane: 337 h of shadow per year = 3.85 % (88 days with eclipses, around the December solstice)."
   note: Only used in pause-compute mode (compute stops in shadow, no big battery).
 
 # ---------- solar power ----------

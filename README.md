@@ -24,7 +24,7 @@ solar power. Getting that moment right is at the core of every number here.
 |---|---|---|
 | 1. Research | Real, sourced inputs: space solar, radiators, radiation on chips, launch cost, optical links ([research/inputs.md](research/inputs.md)) | v0 done |
 | 2. Single module | Power, thermal and mass budget of one orbital compute module; cost vs a ground data center ([results](results/summary.md), [equations](docs/model.md)) | v0 done |
-| 3. Constellation | Real orbits from public TLE data (SGP4), eclipses, ground and inter-satellite links, latency | planned |
+| 3. Constellation | Real orbits and Earth's shadow ([docs](docs/orbits.md)); real satellites from CelesTrak (SGP4), links, latency | orbits v0 done, real satellites next |
 | 4. Sensitivity | Which assumptions decide the answer, e.g. launch price per kg | planned |
 | 5. Publication | Interactive web calculator at eclipsa.space and a written study | planned |
 
@@ -36,6 +36,9 @@ For a 100 kW module in a dawn-dusk orbit at 650 km (base case; several inputs ar
 - the module weighs about **68 kg per kW** of compute (6.8 t), with solar array and radiators as the biggest parts;
 - at today's Falcon 9 price (~$3,600/kg) launch alone costs about **21×** the non-chip cost of a ground data center (with chips included on both sides the gap is much smaller).
 
+Our orbit simulation (checked against Cooper & Nikas, arXiv:2611.19726) shows the chosen dawn-dusk orbit
+is in shadow only 3.85 % of the year, all of it around the December solstice, with eclipses up to 19.8 minutes.
+
 The answer moves most with ground electricity prices, solar array mass per watt and eclipse length.
 See [results/summary.md](results/summary.md).
 
@@ -45,7 +48,7 @@ See [results/summary.md](results/summary.md).
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest          # checks against published numbers
+.venv/bin/python -m pytest          # checks against published numbers (model + orbits)
 .venv/bin/python -m eclipsa.report  # rebuilds results/ from data/inputs.yaml
 ```
 

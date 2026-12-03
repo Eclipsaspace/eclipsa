@@ -6,6 +6,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from eclipsa.model import CASES, case_values, load_inputs, run, sensitivity  # noqa: E402
+from eclipsa.orbits import beta_eclipse_minutes, simulate_sso_year  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results"
@@ -32,6 +33,23 @@ def inputs_table(raw):
         text = "; ".join(t for t in (src, note) if t).replace("|", "/")
         lines.append(f"| `{name}` | {s['low']} | {s['base']} | {s['high']} | {s['unit']} | {s['kind']} | {text} |")
     return "\n".join(lines)
+
+
+def fig_eclipse_season(sims):
+    fig, ax = plt.subplots(figsize=(8, 4))
+    shades = {550: FG, 650: "#D0D0D0", 800: "#A8A8A8", 1000: "#808080", 1200: "#5A5A5A", 1400: "#3A3A3A"}
+    for h, sim in sims.items():
+        y = sim["per_day_max_min"]
+        ax.plot(range(1, len(y) + 1), y, color=shades[h], lw=2.2 if h == 650 else 1.2,
+                label=f"{h} km" + (" (chosen)" if h == 650 else ""))
+    ax.set_xlabel("Days from 1 July 2026 (06:00 node)")
+    ax.set_ylabel("Longest eclipse that day (min)")
+    ax.set_xlim(1, 365)
+    ax.legend(frameon=False, fontsize=9, ncol=1, loc="upper right")
+    ax.set_title("Dawn-dusk orbit: shadow comes only around the December solstice", loc="left")
+    fig.tight_layout()
+    fig.savefig(OUT / "eclipse_season.png", dpi=180)
+    plt.close(fig)
 
 
 def fig_mass(results):
@@ -113,10 +131,15 @@ def main():
     fig_tornado(base_be, rows)
 
     orbit_rows = []
-    for label, alt, ecl in [("Normal LEO, 550 km", 550, 36.0), ("Dawn-dusk SSO, 650 km (chosen)", 650, 19.7),
-                            ("Dawn-dusk SSO, ~1 400 km (eclipse-free)", 1400, 0.0)]:
-        o = run(case_values(raw, "base", {"altitude_km": alt, "eclipse_max_min": ecl}))
-        orbit_rows.append(f"| {label} | {ecl:g} | {fmt(o.battery_kwh)} | {o.kg_per_kw:.1f} | {fmt(o.breakeven_launch_usd_kg)} |")
+    sims = {h: simulate_sso_year(h) for h in (550, 650, 800, 1000, 1200, 1400)}
+    leo = beta_eclipse_minutes(550, 0.0)
+    o = run(case_values(raw, "base", {"altitude_km": 550, "eclipse_max_min": leo}))
+    orbit_rows.append(f"| Normal LEO, 550 km (worst β = 0) | {leo:.1f} | ~35 % of each orbit | {fmt(o.battery_kwh)} | {o.kg_per_kw:.1f} | {fmt(o.breakeven_launch_usd_kg)} |")
+    for h, sim in sims.items():
+        o = run(case_values(raw, "base", {"altitude_km": h, "eclipse_max_min": sim["max_eclipse_min"]}))
+        tag = " (chosen)" if h == 650 else ""
+        orbit_rows.append(f"| Dawn-dusk SSO, {h} km{tag} | {sim['max_eclipse_min']:.1f} | {sim['eclipse_days']} days, {sim['eclipse_hours_per_year']:.0f} h | {fmt(o.battery_kwh)} | {o.kg_per_kw:.1f} | {fmt(o.breakeven_launch_usd_kg)} |")
+    fig_eclipse_season(sims)
 
     one = run(case_values(raw, "base", {"radiator_sides": 1, "radiator_sun_fraction": 0.0}))
     two = res["base"]
@@ -167,8 +190,10 @@ def main():
         "",
         "Orbit choice is a design decision, so it is compared here instead of being mixed into the uncertainty range.",
         "",
-        "| Orbit | Longest eclipse (min) | Battery (kWh) | kg/kW | Break-even $/kg |",
-        "|---|---|---|---|---|",
+        "Eclipses come from the Phase 3 simulation (eclipsa/orbits.py, real Sun, year 2026); see docs/orbits.md.",
+        "",
+        "| Orbit | Longest eclipse (min) | Shadow per year | Battery (kWh) | kg/kW | Break-even $/kg |",
+        "|---|---|---|---|---|---|",
     ] + orbit_rows + [
         "",
         "## Radiator design (base inputs)",
@@ -181,6 +206,8 @@ def main():
     ] + radiator_rows + [
         "",
         "## Charts",
+        "",
+        "![Eclipse season](eclipse_season.png)",
         "",
         "![Mass breakdown](mass_breakdown.png)",
         "",

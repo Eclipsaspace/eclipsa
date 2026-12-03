@@ -11,18 +11,18 @@ and the sensitivity chart shows which inputs move it.
 | Output | Pessimistic | Base | Optimistic |
 |---|---|---|---|
 | Orbit period (min) | 97.7 | 97.7 | 97.7 |
-| Solar array, BOL (kW) | 208 | 167 | 139 |
-| Solar array area (m²) | 840 | 466 | 333 |
-| Battery, nameplate (kWh) | 197 | 122 | 70 |
+| Solar array, BOL (kW) | 208 | 168 | 139 |
+| Solar array area (m²) | 841 | 467 | 334 |
+| Battery, nameplate (kWh) | 198 | 122 | 70 |
 | Radiator temperature (K) | 310 | 320 | 335 |
 | Radiator net flux (W/m² of panel) | 177 | 702 | 1 163 |
-| Radiator panel area (m²) | 706 | 163 | 93 |
-| Total mass (kg) | 27 648 | 6 783 | 3 186 |
-| Mass per kW of compute (kg/kW) | 276.5 | 67.8 | 31.9 |
-| Launch cost per kW-year ($) | 232 241 | 48 840 | 1 062 |
+| Radiator panel area (m²) | 707 | 163 | 93 |
+| Total mass (kg) | 27 683 | 6 792 | 3 189 |
+| Mass per kW of compute (kg/kW) | 276.8 | 67.9 | 31.9 |
+| Launch cost per kW-year ($) | 232 536 | 48 904 | 1 063 |
 | Ground data center per kW-year ($, no chips) | 1 018 | 2 321 | 5 028 |
-| Launch alone ÷ ground | 228.2 | 21.0 | 0.2 |
-| Break-even: $/kg left for launch + build | 18 | 171 | 947 |
+| Launch alone ÷ ground | 228.4 | 21.1 | 0.2 |
+| Break-even: $/kg left for launch + build | 18 | 171 | 946 |
 
 ## Pause mode (compute stops in shadow, no large battery)
 
@@ -30,17 +30,23 @@ and the sensitivity chart shows which inputs move it.
 |---|---|---|---|
 | Share of year computing | 0.96 | 0.96 | 0.96 |
 | Mass per kW of compute (kg/kW) | 214.6 | 52.1 | 26.5 |
-| Break-even: $/kg left for launch + build | 23 | 214 | 1 095 |
+| Break-even: $/kg left for launch + build | 23 | 214 | 1 096 |
 
 ## Orbit choice (base inputs, battery mode)
 
 Orbit choice is a design decision, so it is compared here instead of being mixed into the uncertainty range.
 
-| Orbit | Longest eclipse (min) | Battery (kWh) | kg/kW | Break-even $/kg |
-|---|---|---|---|---|
-| Normal LEO, 550 km | 36 | 222 | 84.5 | 137 |
-| Dawn-dusk SSO, 650 km (chosen) | 19.7 | 122 | 67.8 | 171 |
-| Dawn-dusk SSO, ~1 400 km (eclipse-free) | 0 | 0 | 52.1 | 223 |
+Eclipses come from the Phase 3 simulation (eclipsa/orbits.py, real Sun, year 2026); see docs/orbits.md.
+
+| Orbit | Longest eclipse (min) | Shadow per year | Battery (kWh) | kg/kW | Break-even $/kg |
+|---|---|---|---|---|---|
+| Normal LEO, 550 km (worst β = 0) | 35.6 | ~35 % of each orbit | 220 | 84.1 | 138 |
+| Dawn-dusk SSO, 550 km | 21.7 | 98 days, 424 h | 134 | 69.8 | 166 |
+| Dawn-dusk SSO, 650 km (chosen) | 19.8 | 88 days, 337 h | 122 | 68.0 | 171 |
+| Dawn-dusk SSO, 800 km | 17.0 | 74 days, 234 h | 105 | 65.3 | 178 |
+| Dawn-dusk SSO, 1000 km | 13.2 | 56 days, 130 h | 81 | 61.9 | 187 |
+| Dawn-dusk SSO, 1200 km | 8.7 | 37 days, 53 h | 53 | 58.4 | 199 |
+| Dawn-dusk SSO, 1400 km | 0.0 | 0 days, 0 h | 0 | 52.1 | 223 |
 
 ## Radiator design (base inputs)
 
@@ -49,10 +55,12 @@ A two-sided panel needs less than half the area, but has to be kept edge-on to t
 
 | Design | Net flux (W/m²) | Area for 100 kW (m²) | kg/kW | Break-even $/kg |
 |---|---|---|---|---|
-| Two-sided deployed panel (base) | 702 | 163 | 67.8 | 171 |
-| One-sided panel, back to the Sun | 370 | 309 | 66.9 | 174 |
+| Two-sided deployed panel (base) | 702 | 163 | 67.9 | 171 |
+| One-sided panel, back to the Sun | 370 | 309 | 66.9 | 173 |
 
 ## Charts
+
+![Eclipse season](eclipse_season.png)
 
 ![Mass breakdown](mass_breakdown.png)
 
@@ -64,14 +72,14 @@ A two-sided panel needs less than half the area, but has to be kept edge-on to t
 
 | Input | At its pessimistic value | At its optimistic value |
 |---|---|---|
-| `ground_electricity_usd_kwh` | 145 | 283 |
+| `ground_electricity_usd_kwh` | 145 | 282 |
 | `array_specific_power_w_kg` | 103 | 199 |
 | `ground_build_usd_per_kw` | 128 | 199 |
 | `ground_facility_life_years` | 149 | 214 |
 | `lifetime_years` | 171 | 205 |
-| `radiator_kg_per_m2_side` | 154 | 187 |
+| `radiator_kg_per_m2_side` | 154 | 186 |
 | `battery_specific_energy_wh_kg` | 150 | 181 |
-| `radiator_fin_efficiency` | 152 | 178 |
+| `radiator_fin_efficiency` | 152 | 177 |
 | `ground_pue` | 147 | 172 |
 | `pmad_specific_power_w_kg` | 159 | 182 |
 | `structure_fraction` | 157 | 179 |
@@ -83,9 +91,9 @@ A two-sided panel needs less than half the area, but has to be kept edge-on to t
 | `server_kg_per_kw` | 165 | 174 |
 | `bus_overhead_fraction` | 167 | 174 |
 | `radiator_absorptivity` | 168 | 174 |
-| `earth_view_factor` | 169 | 174 |
-| `radiator_emissivity` | 168 | 172 |
-| `battery_roundtrip_efficiency` | 169 | 173 |
+| `earth_view_factor` | 169 | 173 |
+| `radiator_emissivity` | 168 | 171 |
+| `battery_roundtrip_efficiency` | 169 | 172 |
 | `solar_constant_w_m2` | 171 | 171 |
 | `earth_olr_w_m2` | 171 | 171 |
 | `earth_albedo` | 171 | 171 |
@@ -99,8 +107,8 @@ A two-sided panel needs less than half the area, but has to be kept edge-on to t
 |---|---|---|---|---|---|---|
 | `it_power_kw` | 100 | 100 | 100 | kW | assumption | IT (chip + server) power of one module. A design choice, not a physical input. |
 | `altitude_km` | 650 | 650 | 650 | km | sourced | orbits-links-prior-work.md (Suncatcher reference altitude) |
-| `eclipse_max_min` | 19.7 | 19.7 | 19.7 | min | sourced | orbits-links-prior-work.md (normal LEO ~35-36 min; dawn-dusk SSO 650 km 19.7 min; eclipse-free above ~1400 km); Worst single eclipse the batteries must cover. Fixed to the chosen orbit (dawn-dusk SSO, 650 km); other orbits are compared separately in results/summary.md, not mixed into the uncertainty range. |
-| `eclipse_annual_fraction` | 0.04 | 0.04 | 0.04 | fraction of time | derived | low = 36/96 min (normal LEO); base ≈ (97/365 days) × (2/3 × 21.7 min) / 95.6 min for dawn-dusk SSO; phase 3 will compute this from real orbits; Only used in pause-compute mode (compute stops in shadow, no big battery). |
+| `eclipse_max_min` | 19.8 | 19.8 | 19.8 | min | derived | Phase 3 simulation (eclipsa/orbits.py), dawn-dusk SSO 650 km, real Sun, cylindrical shadow: 19.8 min (conical 19.3). Analytic formula of Cooper & Nikas gives 19.7. Normal LEO ~35-36 min.; Worst single eclipse the batteries must cover. Fixed to the chosen orbit (dawn-dusk SSO, 650 km); other orbits are compared separately in results/summary.md, not mixed into the uncertainty range. |
+| `eclipse_annual_fraction` | 0.0385 | 0.0385 | 0.0385 | fraction of time | derived | Phase 3 simulation (eclipsa/orbits.py), dawn-dusk SSO 650 km, 06:00 plane: 337 h of shadow per year = 3.85 % (88 days with eclipses, around the December solstice).; Only used in pause-compute mode (compute stops in shadow, no big battery). |
 | `solar_constant_w_m2` | 1321.6 | 1361.0 | 1412.9 | W/m² | sourced | power-thermal.md §1 (TSIS-1 1361; aphelion 1321.6; perihelion 1412.9) |
 | `cell_efficiency` | 0.22 | 0.293 | 0.32 | fraction (BOL) | sourced | power-thermal.md §2a (22 % Si assumed by Google/Starcloud; Azur 3G30 29.3 %; best flight cells ~32 %) |
 | `packing_factor` | 0.85 | 0.9 | 0.92 | fraction | sourced | power-thermal.md §2a (Google and Starcloud use 0.90); range is our assumption |
