@@ -1,0 +1,59 @@
+{
+ "spacex_kg_per_kw": 10.0,
+ "starship_target_usd_kg": 185.00000000000017,
+ "base_kg_per_kw": 67.92233515826763,
+ "best_kg_per_kw": 26.459645387705315,
+ "lighter_factor_needed_from_best": 2.6459645387705315,
+ "lighter_factor_needed_from_base": 6.792233515826763,
+ "server_kg_per_kw_range": [
+  10,
+  13
+ ],
+ "designs": [
+  {
+   "design": "SpaceX target",
+   "kg_per_kw": 10.0,
+   "breakeven_p10_p50_p90": [
+    971.368395543133,
+    1151.9146439331919,
+    1361.8874128540544
+   ],
+   "left_for_build_p10_p50_p90": [
+    786.3683955431328,
+    966.9146439331917,
+    1176.8874128540542
+   ],
+   "share_launch_fits": 1.0
+  },
+  {
+   "design": "Best published hardware, no eclipse",
+   "kg_per_kw": 26.459645387705315,
+   "breakeven_p10_p50_p90": [
+    367.11315715307626,
+    435.3477255853316,
+    514.7035770505323
+   ],
+   "left_for_build_p10_p50_p90": [
+    182.1131571530761,
+    250.34772558533143,
+    329.70357705053215
+   ],
+   "share_launch_fits": 1.0
+  },
+  {
+   "design": "Our base case (650 km, batteries)",
+   "kg_per_kw": 67.92233515826763,
+   "breakeven_p10_p50_p90": [
+    143.0116313403716,
+    169.592909497161,
+    200.50656528234558
+   ],
+   "left_for_build_p10_p50_p90": [
+    -41.98836865962857,
+    -15.407090502839168,
+    15.5065652823454
+   ],
+   "share_launch_fits": 0.25355
+  }
+ ]
+}
