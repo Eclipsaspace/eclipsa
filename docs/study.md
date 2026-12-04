@@ -2,7 +2,7 @@
 
 **An open, sourced model of orbital data centers, checked against published work and real satellites**
 
-Eclipsa project · draft v0 · 3 December 2026 · [eclipsa.space](https://eclipsa.space) ·
+**Samuel Sabovčík** · Eclipsa project · draft v0 · 3 December 2026 · [eclipsa.space](https://eclipsa.space) ·
 code and data: [github.com/Eclipsaspace/eclipsa](https://github.com/Eclipsaspace/eclipsa)
 
 ---
