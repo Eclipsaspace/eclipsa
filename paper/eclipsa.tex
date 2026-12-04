@@ -1,0 +1,349 @@
+% Eclipsa preprint. Numbers come from numbers.tex (python -m eclipsa.paper); do not type them by hand.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{textcomp}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\input{numbers.tex}
+\newcommand{\usd}{\$}
+\newcommand{\kgkw}{kg\,kW$^{-1}$}
+\newcommand{\perkg}{/kg}
+
+\title{When does compute belong in orbit?\\[4pt]
+\large An open, sourced cost model of orbital data centers, and what a reported\\ 100\,kW-per-tonne SpaceX target requires}
+\author{Samuel Sabov\v{c}\'{\i}k\\
+\small Eclipsa project \textperiodcentered\ \url{https://eclipsa.space}\\
+\small Code and data: \url{https://github.com/Eclipsaspace/eclipsa}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Several companies plan to put AI data centers in orbit, where sunlight is nearly continuous and no grid connection
+is needed. We ask a narrow question: for one \itKw\,kW compute module, how cheap must launch and satellite build
+become before orbit costs the same per kW-year as a data center on the ground? We build an open model of power,
+batteries, radiators, mass and cost with \nInputs\ inputs, each with a pessimistic, base and optimistic value and
+either a published source or an explicit ``assumption'' label. Orbit geometry comes from a one-year simulation with
+a real Sun that matches a published table within 0.2 minutes of eclipse length, and the predicted shadow fraction
+agrees with real dawn-dusk spacecraft propagated with SGP4. In the base case the module weighs \kgkwBase\,\kgkw,
+and orbit breaks even only if launch \emph{plus} satellite build cost less than \usd\beBase\perkg. Over \nMc\
+Monte Carlo draws the threshold is \usd\beIndTen--\beIndNinety\perkg\ (P10--P90). Sobol indices show that solar-array
+power per kg and the cost and life of the ground data center decide most of the answer. We then apply the model to
+SpaceX's published launch-cost goal of \usd\starshipGoal\perkg\ and a reported target of 100\,kW of compute per
+tonne (\spacexKgKw\,\kgkw). At that mass, launch takes about \shareTgtBudget\,\% of the ground budget; at our base mass it
+takes \shareBaseBudget\,\%. The target is at least \targetVsVTwo$\times$ lighter per kW than a Starlink V2 mini and no heavier than the
+lightest ground AI server racks alone. The plan therefore depends on mass per kW at least as much as on launch price.
+All numbers can be reproduced with one command and changed in a public calculator.
+\end{abstract}
+
+\section{Introduction}
+
+Large ground data centers are limited by power: in European hubs a new data-center grid connection can take
+up to a decade \cite{register,ember}, and in the US a new power plant waits a median of about five years to connect
+\cite{lbnl}. In a
+dawn-dusk sun-synchronous orbit a solar array sees the Sun for all but a few weeks per year. Google's Project
+Suncatcher \cite{suncatcher}, Starcloud's plan for a gigawatt-scale orbital cluster \cite{starcloud} and SpaceX's filing for
+up to one million compute satellites \cite{viasat} have turned the idea into plans.
+
+Published estimates disagree by more than an order of magnitude. Starcloud projects launch at about
+\usd30\perkg\ and large savings \cite{starcloud}. An independent 1\,GW comparison puts five years in orbit at about \usd51\,B against \usd16\,B on the ground
+\cite{spectrum}. Turyshev finds that only about \usd250--1\,000\perkg\ is left
+for launch plus build at parity \cite{turyshev}. These studies use different inputs and rarely publish all of
+them.
+
+Our contribution is not a new spacecraft design but a transparent yardstick:
+(i)~one open model whose every input has a range and a source, kept in one file;
+(ii)~orbit geometry from simulation, checked against a published table and against real spacecraft;
+(iii)~a global sensitivity analysis that ranks the inputs; and
+(iv)~an application to SpaceX's published launch-cost goal and its reported mass target.
+An interactive calculator runs the same model in the browser, and a test compares it with the Python
+implementation to $10^{-9}$.
+
+\section{Model of one module}
+
+The module carries $P_\mathrm{IT}=\itKw$\,kW of IT load (chips and servers). Full equations and all
+\nInputs\ inputs with sources are in the repository (\texttt{docs/model.md}, \texttt{data/inputs.yaml});
+\nAssumptions\ of them are our own assumptions and are labelled as such.
+
+\paragraph{Power.} Pumps, avionics and communication add \inBusOver\,\% to the load; the bus power is divided by the
+power-electronics efficiency (\inPmadEff\,\%, \cite{airbus}). In \emph{battery mode} batteries carry the full bus
+through the longest eclipse $t_e$ of the year, and the array also recharges them in the sunlit part of the orbit.
+In \emph{pause mode} compute stops in shadow and availability falls by the annual shadow fraction. The array is sized
+for end-of-life power (\inEol\,\% of beginning-of-life); its mass follows from specific power (base \inArrayWkg\,W/kg,
+range \inArrayWkgLo--\inArrayWkgHi\,W/kg).
+
+\paragraph{Heat.} All bus power and battery losses are rejected by deployed radiators at temperature
+$T_r = T_\mathrm{chip} - \Delta T$ (\inChipC\,\textdegree C chip limit, \inDeltaT\,K drop, so $T_r\approx\radTempK$\,K). The net flux
+per m$^2$ of panel is
+\begin{equation}
+q = n\,\varepsilon\sigma T_r^4\,\eta_f - \alpha S f_\mathrm{sun} - F\left(\varepsilon\,q_\mathrm{OLR} + \alpha\,a\,S\right),
+\end{equation}
+with $n=2$ radiating sides, fin efficiency $\eta_f$, solar constant $S$, sunlit fraction $f_\mathrm{sun}$, Earth view
+factor $F$, Earth infrared $q_\mathrm{OLR}$ and albedo $a$. In the base case $q=\radFlux$\,W\,m$^{-2}$.
+
+\paragraph{Mass.} Compute, array, batteries, radiators and power electronics, plus \inStruct\,\% for structure and margin,
+give the module mass $M$ and the mass per kW of compute $m = M/P_\mathrm{IT}$.
+
+\paragraph{Cost.} Chips cost the same in orbit and on the ground, so they are left out on both sides. The ground
+data center costs, per kW-year,
+\begin{equation}
+G = \frac{C_\mathrm{build}}{L_\mathrm{bldg}} + \mathrm{PUE}\cdot 8760\,\mathrm{h}\cdot p_\mathrm{el},
+\end{equation}
+with build cost \usd\inBuildMUSDperMW\,M per MW over a \inBldgLife-year building life \cite{cushman}, PUE \inPue\ \cite{uptime} and an
+industrial power price of \inElecCents\,\textcent/kWh \cite{eia}; in the base case $G=\usd\groundKwYr$ per kW-year.
+
+\paragraph{Break-even budget.} Over a module life $L$ (base \inLife\ years) with availability $A$, the most that launch
+\emph{and} satellite build may cost together, per kg in orbit, is
+\begin{equation}
+B = \frac{G\,L\,A}{m}.
+\end{equation}
+Launch price is compared with $B$; it is not an input to it.
+
+\paragraph{Checks.} The building blocks reproduce published numbers: Starcloud's $\sim$838\,W\,m$^{-2}$
+two-sided plate \cite{starcloud}, the $\sim$1.4\,m$^2$ one-sided radiator per 700\,W H100 \cite{spectrumabi},
+Suncatcher's launched-power price \cite{suncatcher} and Turyshev's break-even budget \cite{turyshev}
+(\texttt{tests/test\_benchmarks.py}).
+
+\section{Orbit and Earth's shadow}
+
+We step a full year at 10\,s with the Astronomical Almanac low-precision Sun, a cylindrical umbra and the
+J2 sun-synchronous inclination, for a dawn-dusk orbit with its ascending node at 06:00 local time. At 550\,km the
+longest eclipse is \eclMaxFiveFifty\,min over \eclDaysFiveFifty\ days (\eclHoursFiveFifty\,h per year); Cooper and
+Nikas give \cooperMax\,min, \cooperDays\ days and \cooperHours\,h \cite{cooper}. We choose 650\,km: the longest eclipse
+is \eclMaxSixFifty\,min, \eclDaysSixFifty\ eclipse days, \eclHoursSixFifty\,h per year (\eclPctSixFifty\,\% of the year),
+all around the December solstice (Fig.~\ref{fig:season}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_eclipse_season.png}
+\caption{Longest eclipse per day for dawn-dusk orbits (06:00 node), one-year simulation from 1 July 2026.}
+\label{fig:season}
+\end{figure}
+
+\paragraph{Real satellites.} We propagated CelesTrak element sets with SGP4 \cite{vallado} for one day,
+3~December 2026, inside the eclipse season. \nStarlink\ Starlink satellites above 400\,km spend a median
+\starlinkShadow\,\% of the day in shadow. \nDawnDusk\ real dawn-dusk spacecraft with a node near 06:00 between 620
+and 680\,km, among them NASA's SPHEREx and PUNCH, spend \ddShadowLo--\ddShadowHi\,\%; the model gives
+\modelShadow\,\% for the same day (Fig.~\ref{fig:real}). This checks the eclipse geometry only, not the mass or cost
+model. Choosing this orbit instead of a normal 550\,km orbit (worst-case eclipse \leoEclMin\,min) cuts the battery
+from \leoBattery\ to \batteryBase\,kWh and raises $B$ by \orbitGainPct\,\%.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_real_shadow.png}
+\caption{Share of 3~December 2026 spent in Earth's shadow for real satellites (SGP4). For a 650\,km dawn-dusk orbit the model gives \modelShadow\,\%.}
+\label{fig:real}
+\end{figure}
+
+\section{Base-case results}
+
+\begin{table}[tbp]
+\centering
+\caption{One \itKw\,kW module, 650\,km dawn-dusk orbit, battery mode. Pessimistic and optimistic columns set
+\emph{every} input to that end; they are corner cases, not likely outcomes.}
+\label{tab:base}
+\begin{tabular}{lrrr}
+\toprule
+ & Pessimistic & Base & Optimistic \\
+\midrule
+Solar array area (m$^2$) & \arrayAreaLo & \arrayAreaBase & \arrayAreaHi \\
+Battery (kWh) & \batteryLo & \batteryBase & \batteryHi \\
+Radiator panel area (m$^2$) & \radAreaLo & \radAreaBase & \radAreaHi \\
+Module mass (t) & \massTLo & \massTBase & \massTHi \\
+Mass per kW of compute (\kgkw) & \kgkwLo & \kgkwBase & \kgkwHi \\
+Break-even launch + build, $B$ (\usd\perkg) & \beLo & \beBase & \beHi \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:base} gives the base case. At today's launch price of about \usd\launchToday\perkg, launch alone costs
+about \launchRatioToday$\times$ what the ground data center costs per kW-year without chips. In pause mode
+(availability \pauseAvail\,\%, no large battery) $B$ rises to \usd\pauseBe\perkg.
+
+Our base mass, \kgkwBase\,\kgkw, is heavier than published designs (Turyshev: 34--59\,\kgkw\ \cite{turyshev}).
+No single subsystem explains the gap: the mass is spread over the solar array (\shareArray\,\%), radiators
+(\shareRad\,\%), compute (\shareCompute\,\%), structure (\shareStruct\,\%), batteries (\shareBat\,\%) and power
+electronics (\sharePmad\,\%) (Fig.~\ref{fig:mass}). With the best sourced values for array, structure, radiator and
+battery at once the model still gives \kgkwBestSourced\,\kgkw. Published designs likely assume lighter power
+electronics, smaller batteries or leave subsystems out; locating the difference is future work.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_mass_breakdown.png}
+\caption{Module mass by subsystem for the pessimistic, base and optimistic cases.}
+\label{fig:mass}
+\end{figure}
+
+\section{Sensitivity}
+
+Each of the \nUncertain\ uncertain inputs gets a triangular distribution (pessimistic, base, optimistic) and is
+drawn independently; \nMc\ draws, none of which produced a radiator unable to reject the heat. Ground electricity
+price is a siting choice rather than an uncertainty, so it runs as scenarios. As a bound on correlation we also
+move all inputs together (comonotone). Sobol indices use the Saltelli first-order and Jansen total estimators with
+$2^{16}$ base samples and bootstrap intervals \cite{saltelli,jansen}; the estimator reproduces the Ishigami test
+function \cite{ishigami} within 0.02.
+
+\begin{table}[tbp]
+\centering
+\caption{Break-even budget $B$ (\usd\perkg) over \nMc\ draws.}
+\label{tab:mc}
+\begin{tabular}{lrrr}
+\toprule
+ & P10 & Median & P90 \\
+\midrule
+Independent inputs, US average power & \beIndTen & \beIndMed & \beIndNinety \\
+All inputs linked (comonotone) & \beCoTen & \beCoMed & \beCoNinety \\
+Ground site with cheap power, 0.06\,\usd/kWh & \beCheapTen & \beCheapMed & \beCheapNinety \\
+Ground site with expensive power, 0.20\,\usd/kWh & \beDearTen & \beDearMed & \beDearNinety \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Total Sobol indices of $B$.}
+\label{tab:sobol}
+\begin{tabular}{lr}
+\toprule
+Input & Total index \\
+\midrule
+Solar array power per kg & \stArray \\
+Ground data center build cost per kW & \stGroundBuild \\
+Ground building life & \stGroundLife \\
+Module life & \stLife \\
+Radiator mass per m$^2$ & \stRadMass \\
+All other \nRest\ inputs together & \stRest \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tables~\ref{tab:mc} and~\ref{tab:sobol} and Fig.~\ref{fig:sobol} summarise the results. Two of the three strongest
+inputs describe the ground data center, and the ground site's power price moves the median by a factor of two:
+claims about orbital compute should state which ground data center they compare with. Radiators are \shareRad\,\%
+of the base mass, as much as the solar array, but their \nRadInputs\ inputs together explain only \stRadGroup\,\% of
+the variance, because the physics is simple and the ranges are narrow. Solar-cell efficiency shows no effect
+because array mass is modelled per watt; this is a limit of the model, not a finding.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_sobol_indices.png}
+\caption{First-order and total Sobol indices of the break-even budget, with bootstrap intervals.}
+\label{fig:sobol}
+\end{figure}
+
+\section{SpaceX's targets}
+
+Two SpaceX numbers can be put into this model: one published, one reported. Its EU prospectus states the goal to
+``reduce the cost to reach orbit by 99\,\% or more'' relative to a historical average of \usd18\,500\perkg,
+i.e.\ at most \usd\starshipGoal\perkg\ \cite{prospectus}. Its FCC application for an orbital data-center
+constellation, as reported by the trade press, speaks of 100\,kW of compute per tonne \cite{viasat};
+we read this as per tonne of whole satellite, i.e.\ \spacexKgKw\,\kgkw. We could not access the application
+narrative; the technical attachment, the waiver requests, the supplement of 29 May 2026, the public notice
+(DA 26-113) and the grant order (DA 26-1273) do not contain the figure.
+
+\paragraph{Mass.} Ground AI server racks alone weigh \rackLo--\rackHi\,\kgkw\ \cite{nvidia}. A Starlink V2 mini,
+using Google's estimate of 575\,kg for about 28\,kW of solar array \cite{suncatcher}, is \vTwoArrayKgKw\,kg per kW
+of array, or at least \vTwoKgKw\,kg per kW of load. With every input of our model at its optimistic end and an
+eclipse-free 1\,400\,km orbit (no battery), the module is \optKgKw\,\kgkw. The target is thus at least \targetVsVTwo$\times$
+lighter per kW than a flying SpaceX satellite and equal to the lightest ground compute hardware alone
+(Fig.~\ref{fig:smass}). It requires space-native compute boards together with arrays and radiators lighter than
+anything in our sources.
+
+\paragraph{Money.} Over a \inLife-year module life one kW of ground compute costs a median \usd\groundLife\ without chips.
+This budget does not depend on satellite mass; mass decides how much of it launch takes (Table~\ref{tab:spacex},
+Fig.~\ref{fig:sbudget}). At \spacexKgKw\,\kgkw\ and \usd\starshipGoal\perkg, launch takes \shareTgtBudget\,\% and a
+median \usd\leftTgtMed\ per kW is left to build and operate the satellite. At our base mass, launch alone takes
+\shareBaseBudget\,\%. Letting mass and ground cost vary together (Section~5), launch alone at
+\usd\starshipGoal\perkg\ fits within the break-even budget in \winAtGoal\,\% of draws, and then leaves little or
+nothing for building the satellite. Both targets have to be met at once.
+
+\begin{table}[tbp]
+\centering
+\caption{Launch at \usd\starshipGoal\perkg\ against a median ground budget of \usd\groundLife\ per kW over \inLife\ years
+(chips excluded). ``Left'' is what remains for satellite build and operation (P10 / median / P90).}
+\label{tab:spacex}
+\begin{tabular}{lrrrr}
+\toprule
+Design & \kgkw & Launch per kW & Share & Left per kW (\usd) \\
+\midrule
+SpaceX target (100\,kW/t) & \spacexKgKw & \usd\launchKwTgt & \shareTgtBudget\,\% & \leftTgtTen\ / \leftTgtMed\ / \leftTgtNinety \\
+Starlink V2 mini (lower bound) & \vTwoKgKw & \usd\launchKwVTwo & \shareVTwoBudget\,\% & \leftVTwoTen\ / \leftVTwoMed\ / \leftVTwoNinety \\
+All optimistic, no eclipse & \optKgKw & \usd\launchKwOpt & \shareOptBudget\,\% & \leftOptTen\ / \leftOptMed\ / \leftOptNinety \\
+Our base case & \kgkwBase & \usd\launchKwBase & \shareBaseBudget\,\% & \leftBaseTen\ / \leftBaseMed\ / \leftBaseNinety \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_starship_mass.png}
+\caption{Mass per kW of compute: SpaceX's target against a flying satellite and our model.}
+\label{fig:smass}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_starship_budget.png}
+\caption{Break-even budget for launch plus build as a function of mass per kW (median and P10--P90 of ground cost).}
+\label{fig:sbudget}
+\end{figure}
+
+\section{Limits}
+
+Satellite build cost is not public and is not separated from launch; we report the budget left for it instead of a
+verdict. Radiation effects on chips, failures and replacement, drag, debris, inter-satellite links, latency and
+ground stations are not in the cost. Inputs are either independent or fully linked, nothing in between. The SpaceX
+section relies on a press report of the FCC filing and on a third-party mass estimate for Starlink V2 mini.
+
+\section{Conclusion}
+
+For one \itKw\,kW module in a 650\,km dawn-dusk orbit, orbit matches a ground data center only if launch and build
+together fall to roughly \usd\beIndTen--\beIndNinety\perkg, about twenty times below today's launch price alone.
+The answer depends most on how light solar arrays become and on which ground data center is the comparison.
+The reported 100\,kW-per-tonne target would make launch at \usd\starshipGoal\perkg\ a small share of the budget, but it
+leaves no more mass per kW than ground compute hardware alone weighs; mass per kW, not launch price alone, decides whether orbital
+compute pays.
+
+Next steps: an array mass model per m$^2$ and per W to close the gap to published designs; satellite build cost as
+its own input; optical links and latency for a constellation; radiation dose.
+
+\paragraph{Reproducibility.} \texttt{pip install -r requirements.txt}, then \texttt{python -m pytest} and
+\texttt{python -m eclipsa.report}, \texttt{eclipsa.real\_sats}, \texttt{eclipsa.sensitivity},
+\texttt{eclipsa.starship} and \texttt{eclipsa.paper}. All model results and input values in this paper are generated by the last command; the real-satellite
+numbers are a snapshot of CelesTrak data for 3 December 2026 and change if \texttt{eclipsa.real\_sats} is rerun.
+
+\paragraph{Acknowledgements.} Code, analysis and drafting were assisted by an AI model (Anthropic Claude). The author
+checked the sources and results and takes full responsibility for the content.
+
+\begin{thebibliography}{99}
+\bibitem{lbnl} Lawrence Berkeley National Laboratory, \emph{Queued Up: 2025 Edition}, December 2025.
+\bibitem{register} The Register, report on data-center grid-connection waits in Europe, citing the IEA and AWS, 3 February 2026.
+\bibitem{spectrumabi} IEEE Spectrum, citing ABI Research, on radiator area for orbital GPUs, 1 July 2026.
+\bibitem{ember} Ember, \emph{Grids for data centres in Europe}, June 2025.
+\bibitem{suncatcher} B.~Ag\"{u}era y Arcas, T.~Beals, M.~Biggs, J.~V.~Bloom, T.~Fischbacher, K.~Gromov, U.~K\"{o}ster, R.~Pravahan and J.~Manyika (Google), \emph{Towards a future space-based, highly scalable AI infrastructure system design}, arXiv:2511.19468v2, 2026.
+\bibitem{starcloud} Starcloud (Lumen Orbit), \emph{Why we should train AI in space}, white paper v1.03, 2024.
+\bibitem{viasat} Via Satellite, ``SpaceX acquires xAI to pursue orbital data center constellation'', 2 February 2026, reporting SpaceX's FCC application SAT-LOA-20260108-00016; the same figure is reported by Tom's Hardware and Notebookcheck.
+\bibitem{spectrum} G.~Zorpette, ``How stupid would it be to put data centers in space?'', \emph{IEEE Spectrum}, 26 February 2026, drawing on A.~McCalip's online cost model.
+\bibitem{turyshev} S.~G.~Turyshev, \emph{Orbital Data Centers: Spacecraft Constraints and Economic Viability}, arXiv:2604.27197, 2026.
+\bibitem{cooper} K.~Cooper and Y.~Nikas, \emph{Eclipse-minimising sun-synchronous orbits in a mean-Sun rotating frame}, arXiv:2611.19726, 2026.
+\bibitem{airbus} Airbus, \emph{ELEKTRO PPU NG1 datasheet}, 2024.
+\bibitem{cushman} Cushman \& Wakefield, \emph{Data Center Development Cost Guide}, 2026.
+\bibitem{uptime} Uptime Institute, \emph{Global Data Center Survey}, 2025 and 2026.
+\bibitem{eia} U.S. Energy Information Administration, \emph{Electric Power Monthly}, Table 5.3, 2025.
+\bibitem{vallado} D.~A.~Vallado, P.~Crawford, R.~Hujsak and T.~S.~Kelso, \emph{Revisiting Spacetrack Report \#3}, AIAA 2006-6753, 2006.
+\bibitem{saltelli} A.~Saltelli et al., Variance based sensitivity analysis of model output, \emph{Computer Physics Communications} 181 (2010) 259--270.
+\bibitem{jansen} M.~J.~W.~Jansen, Analysis of variance designs for model output, \emph{Computer Physics Communications} 117 (1999) 35--43.
+\bibitem{ishigami} T.~Ishigami and T.~Homma, An importance quantification technique in uncertainty analysis for computer models, \emph{Proc. ISUMA '90}, 1990.
+\bibitem{prospectus} Space Exploration Technologies Corp., \emph{Prospectus} (approved by BaFin), 5 June 2026, pp.~71--72.
+\bibitem{nvidia} NVIDIA, DGX H100, DGX B200 and GB200 NVL72 specifications.
+\end{thebibliography}
+
+\end{document}
