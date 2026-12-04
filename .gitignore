@@ -13,3 +13,4 @@ data/cache/
 !.env.example
 .claude/
 .wrangler/
+social/

@@ -62,6 +62,15 @@ See [results/sensitivity.md](results/sensitivity.md).
 
 <p align="center"><img src="results/cost_vs_launch_price.png" width="640" alt="Cost vs launch price"></p>
 
+## SpaceX's targets in our model
+
+SpaceX plans satellites with **100 kW of compute per tonne** (10 kg/kW) and a Starship cost goal of about **$185/kg**.
+In our model, ground AI server racks alone weigh 10–13 kg/kW and Starlink V2 mini is at least 22 kg per kW of load.
+If both targets are hit, launch takes only ~16 % of the budget; at our base mass (68 kg/kW) it takes more than all of it.
+See [results/starship.md](results/starship.md) and [docs/starship.md](docs/starship.md).
+
+<p align="center"><img src="results/starship_mass.png" width="640" alt="Mass per kW vs SpaceX target"></p>
+
 ## Run it
 
 ```bash
@@ -69,6 +78,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest          # checks against published numbers (model + orbits)
 .venv/bin/python -m eclipsa.report  # rebuilds results/ from data/inputs.yaml
 .venv/bin/python -m eclipsa.sensitivity  # Phase 4: Monte Carlo + Sobol (~15 s)
+.venv/bin/python -m eclipsa.starship     # SpaceX targets: 100 kW per tonne, $185/kg
 ```
 
 ## Principles

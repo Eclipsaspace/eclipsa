@@ -4,7 +4,7 @@ import pytest
 
 from eclipsa.model import load_inputs
 from eclipsa.starship import (SPACEX_KG_PER_KW, STARSHIP_TARGET_USD_KG, budget, designs,
-                              ground_cost_samples, scale_needed)
+                              ground_cost_samples, scale_needed, v2mini_kg_per_kw_load)
 
 
 def test_spacex_numbers():
@@ -29,3 +29,9 @@ def test_budget_matches_model_breakeven_at_base():
     base, _ = designs(raw)
     g = np.array([base.ground_usd_kw_yr]); life = np.array([raw["lifetime_years"]["base"]])
     assert budget(g, life, base.kg_per_kw)[0] == pytest.approx(base.breakeven_launch_usd_kg)
+
+
+def test_v2mini_conversion_is_a_lower_bound_above_array_basis():
+    _, best = designs(load_inputs())
+    v2 = v2mini_kg_per_kw_load(best)
+    assert 575 / 28 < v2 < 575 / 28 * 1.2

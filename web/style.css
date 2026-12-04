@@ -121,3 +121,4 @@ summary:hover { color: var(--fg); }
 }
 .top { background: linear-gradient(#000 55%, rgba(0,0,0,0)); }
 @media (max-width: 900px) { .top { background: #000; } }
+.chart { display: block; width: 100%; max-width: 820px; height: auto; margin: 8px 0 28px; border: 1px solid var(--line); border-radius: 4px; }

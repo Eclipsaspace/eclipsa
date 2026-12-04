@@ -31,6 +31,7 @@
     <a href="#" class="brand" aria-label="Eclipsa"><img src="assets/eclipsa-wordmark-white.svg" alt="Eclipsa"></a>
     <nav>
       <a href="#findings">Findings</a>
+      <a href="#starship">SpaceX</a>
       <a href="#calculator">Calculator</a>
       <a href="#method">Method</a>
       <a href="https://github.com/Eclipsaspace/eclipsa">GitHub</a>
@@ -67,6 +68,21 @@
     <p class="note">Today a Falcon 9 costs about $3,600 per kg. Orbit wins only if launch gets far cheaper.
       These are first-version numbers and several inputs are still assumptions. <a href="https://github.com/Eclipsaspace/eclipsa/blob/main/results/summary.md">See all results →</a>
         <a href="https://github.com/Eclipsaspace/eclipsa/blob/main/results/sensitivity.md">How sure are we →</a></p>
+  </section>
+
+  <section id="starship" class="block">
+    <p class="eyebrow">SpaceX's targets in our model · December 2026</p>
+    <h2>What has to be true for 100&nbsp;kW per tonne?</h2>
+    <p class="note">SpaceX plans compute satellites with 100 kW of compute per tonne (FCC filing, as reported) and a Starship
+      cost goal 99 % below the historical $18,500/kg, so about $185/kg (SpaceX prospectus). We put both into our open model.</p>
+    <div class="stats">
+      <div class="stat"><b>10 kg</b><span>per kW is the target. AI server racks on the ground weigh 10–13 kg per kW on their own.</span></div>
+      <div class="stat"><b>≥ 22 kg</b><span>per kW is what Starlink V2 mini weighs today (Google's estimate). The target is 2.2× lighter, with compute on board.</span></div>
+      <div class="stat"><b>16 %</b><span>of the budget goes to launch at 10 kg/kW and $185/kg. At our base mass of 68 kg/kW, launch alone uses all of it.</span></div>
+    </div>
+    <img class="chart" src="assets/starship_mass.png" alt="Satellite mass per kW: our base case 68, all inputs optimistic 26, Starlink V2 mini at least 22, SpaceX target 10" loading="lazy">
+    <p class="note">The plan works only if both numbers are hit: the launch cost goal and the mass target.
+      <a href="https://github.com/Eclipsaspace/eclipsa/blob/main/results/starship.md">Full analysis and sources →</a></p>
   </section>
 
   <section id="calculator" class="block">

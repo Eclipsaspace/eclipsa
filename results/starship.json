@@ -1,59 +1,63 @@
 {
  "spacex_kg_per_kw": 10.0,
- "starship_target_usd_kg": 185.00000000000017,
+ "starship_cost_goal_usd_kg": 185.00000000000017,
  "base_kg_per_kw": 67.92233515826763,
- "best_kg_per_kw": 26.459645387705315,
- "lighter_factor_needed_from_best": 2.6459645387705315,
- "lighter_factor_needed_from_base": 6.792233515826763,
+ "optimistic_no_eclipse_kg_per_kw": 26.459645387705315,
+ "starlink_v2mini_kg_per_kw_load_lower_bound": 22.480375931858557,
+ "starlink_v2mini_kg_per_kw_array": 20.535714285714285,
+ "ground_usd_per_kw_over_life_median": 11519.146439331918,
  "server_kg_per_kw_range": [
   10,
   13
  ],
  "designs": [
   {
-   "design": "SpaceX target",
+   "design": "SpaceX target (100 kW per tonne)",
    "kg_per_kw": 10.0,
-   "breakeven_p10_p50_p90": [
-    971.368395543133,
-    1151.9146439331919,
-    1361.8874128540544
+   "launch_usd_per_kw": 1850.0000000000018,
+   "left_usd_per_kw_p10_p50_p90": [
+    7863.683955431328,
+    9669.146439331917,
+    11768.874128540541
    ],
-   "left_for_build_p10_p50_p90": [
-    786.3683955431328,
-    966.9146439331917,
-    1176.8874128540542
-   ],
-   "share_launch_fits": 1.0
+   "launch_share_of_budget_median": 0.16060217742229604,
+   "share_cases_launch_fits": 1.0
   },
   {
-   "design": "Best published hardware, no eclipse",
+   "design": "Starlink V2 mini mass per kW (lower bound)",
+   "kg_per_kw": 22.480375931858557,
+   "launch_usd_per_kw": 4158.869547393837,
+   "left_usd_per_kw_p10_p50_p90": [
+    5554.814408037493,
+    7360.2768919380815,
+    9460.004581146706
+   ],
+   "launch_share_of_budget_median": 0.36103973239282616,
+   "share_cases_launch_fits": 1.0
+  },
+  {
+   "design": "All inputs optimistic, no eclipse",
    "kg_per_kw": 26.459645387705315,
-   "breakeven_p10_p50_p90": [
-    367.11315715307626,
-    435.3477255853316,
-    514.7035770505323
+   "launch_usd_per_kw": 4895.034396725488,
+   "left_usd_per_kw_p10_p50_p90": [
+    4818.6495587058425,
+    6624.112042606431,
+    8723.839731815055
    ],
-   "left_for_build_p10_p50_p90": [
-    182.1131571530761,
-    250.34772558533143,
-    329.70357705053215
-   ],
-   "share_launch_fits": 1.0
+   "launch_share_of_budget_median": 0.4249476663087286,
+   "share_cases_launch_fits": 1.0
   },
   {
    "design": "Our base case (650 km, batteries)",
    "kg_per_kw": 67.92233515826763,
-   "breakeven_p10_p50_p90": [
-    143.0116313403716,
-    169.592909497161,
-    200.50656528234558
+   "launch_usd_per_kw": 12565.632004279523,
+   "left_usd_per_kw_p10_p50_p90": [
+    -2851.9480488481927,
+    -1046.4855649476049,
+    1053.2421242610205
    ],
-   "left_for_build_p10_p50_p90": [
-    -41.98836865962857,
-    -15.407090502839168,
-    15.5065652823454
-   ],
-   "share_launch_fits": 0.25355
+   "launch_share_of_budget_median": 1.0908474922024753,
+   "share_cases_launch_fits": 0.25355
   }
  ]
 }
